@@ -4,13 +4,12 @@ import axios from "axios";
 
 import {
   Box,
+  Button,
   Card,
   CardContent,
   Grid,
+  TextField,
   Typography,
-  List,
-  ListItem,
-  ListItemText,
   Chip,
 } from "@mui/material";
 
@@ -20,7 +19,7 @@ function ProjectDetails() {
   const { id } = useParams();
   const [project, setProject] = useState(null);
 
-  useEffect(() => {
+  function loadProject() {
     axios
       .get(`http://localhost:8000/projects/${id}`)
       .then((response) => {
@@ -29,7 +28,33 @@ function ProjectDetails() {
       .catch((error) => {
         console.error("Error loading project:", error);
       });
+  }
+
+  useEffect(() => {
+    loadProject();
   }, [id]);
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+
+    setProject({
+      ...project,
+      [name]: value,
+    });
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+
+    axios
+      .put(`http://localhost:8000/projects/${id}`, project)
+      .then(() => {
+        loadProject();
+      })
+      .catch((error) => {
+        console.error("Error updating project:", error);
+      });
+  }
 
   if (!project) {
     return (
@@ -55,12 +80,20 @@ function ProjectDetails() {
           <Grid item xs={12} md={6}>
             <Card>
               <CardContent>
-                <Typography variant="h6">{project.name}</Typography>
+                <Typography variant="h6" gutterBottom>
+                  Current Project
+                </Typography>
+
+                <Typography>Name: {project.name}</Typography>
                 <Typography>Department: {project.department}</Typography>
                 <Typography>Deadline: {project.deadline}</Typography>
 
                 <Typography sx={{ mt: 2 }}>Status:</Typography>
                 <Chip label={project.status} />
+
+                <Typography sx={{ mt: 2 }}>
+                  Budget Used: {project.budgetUsed}
+                </Typography>
               </CardContent>
             </Card>
           </Grid>
@@ -68,52 +101,72 @@ function ProjectDetails() {
           <Grid item xs={12} md={6}>
             <Card>
               <CardContent>
-                <Typography variant="h6">Budget Summary</Typography>
-                <Typography>Budget Used: {project.budgetUsed}</Typography>
+                <Typography variant="h6" gutterBottom>
+                  Edit Project
+                </Typography>
+
+                <Box component="form" onSubmit={handleSubmit}>
+                  <TextField
+                    fullWidth
+                    label="Project Name"
+                    name="name"
+                    value={project.name}
+                    onChange={handleChange}
+                    margin="normal"
+                    required
+                  />
+
+                  <TextField
+                    fullWidth
+                    label="Department"
+                    name="department"
+                    value={project.department}
+                    onChange={handleChange}
+                    margin="normal"
+                    required
+                  />
+
+                  <TextField
+                    fullWidth
+                    label="Status"
+                    name="status"
+                    value={project.status}
+                    onChange={handleChange}
+                    margin="normal"
+                    required
+                  />
+
+                  <Typography sx={{ mt: 2, mb: 1 }}>
+                    Deadline
+                  </Typography>
+
+                  <TextField
+                    fullWidth
+                    name="deadline"
+                    type="date"
+                    value={project.deadline}
+                    onChange={handleChange}
+                    required
+                  />
+
+                  <TextField
+                    fullWidth
+                    label="Budget Used"
+                    name="budgetUsed"
+                    value={project.budgetUsed}
+                    onChange={handleChange}
+                    margin="normal"
+                    required
+                  />
+
+                  <Button type="submit" variant="contained" sx={{ mt: 2 }}>
+                    Save Changes
+                  </Button>
+                </Box>
               </CardContent>
             </Card>
           </Grid>
         </Grid>
-
-        <Card sx={{ mt: 4 }}>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Deliverables
-            </Typography>
-
-            <List>
-              <ListItem>
-                <ListItemText primary="Requirements Document" secondary="Completed" />
-              </ListItem>
-              <ListItem>
-                <ListItemText primary="UI Prototype" secondary="In Progress" />
-              </ListItem>
-              <ListItem>
-                <ListItemText primary="Final Deployment" secondary="Not Started" />
-              </ListItem>
-            </List>
-          </CardContent>
-        </Card>
-
-        <Card sx={{ mt: 4 }}>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Assigned Resources
-            </Typography>
-
-            <List>
-              <ListItem>
-                <ListItemText primary="Joshua Diaz" secondary="Frontend Developer" />
-              </ListItem>
-              <ListItem>
-                <ListItemText primary="Michael Chen" secondary="Backend Developer" />
-              </ListItem>
-              <ListItem>
-                <ListItemText primary="Sarah Lee" secondary="Project Manager" />
-              </ListItem>
-            </List>
-          </CardContent>
-        </Card>
       </Box>
     </Box>
   );

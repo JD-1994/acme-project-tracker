@@ -31,6 +31,17 @@ def format_project(row):
         "budgetUsed": row[5]
     }
 
+def format_deliverable(row):
+    return {
+        "id": row[0],
+        "projectId": row[1],
+        "title": row[2],
+        "owner": row[3],
+        "status": row[4],
+        "dueDate": str(row[5]),
+        "progress": row[6]
+    }
+
 @app.get("/")
 def home():
     return {"message": "ACME Project Tracker API is running"}
@@ -98,3 +109,80 @@ def create_project(project: Project):
     conn.close()
 
     return format_project(row)
+
+@app.put("/projects/{project_id}")
+def update_project(project_id: int, project: Project):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE projects
+        SET name = %s,
+            department = %s,
+            status = %s,
+            deadline = %s,
+            budget_used = %s
+        WHERE id = %s
+        RETURNING id, name, department, status, deadline, budget_used
+    """, (
+        project.name,
+        project.department,
+        project.status,
+        project.deadline,
+        project.budgetUsed,
+        project_id
+    ))
+
+    row = cursor.fetchone()
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    if row is None:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    return format_project(row)
+@app.delete("/projects/{project_id}")
+def delete_project(project_id: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        DELETE FROM projects
+        WHERE id = %s
+        RETURNING id
+    """, (project_id,))
+
+    row = cursor.fetchone()
+    conn.commit()
+
+    cursor.close()
+    conn.close()
+
+    if row is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Project not found"
+        )
+
+    return {
+        "message": f"Project {project_id} deleted successfully"
+    }
+@app.get("/deliverables")
+def get_deliverables():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, project_id, title, owner, status, due_date, progress
+        FROM deliverables
+        ORDER BY id
+    """)
+
+    rows = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return [format_deliverable(row) for row in rows]
