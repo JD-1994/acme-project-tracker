@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+
 import {
   Box,
   Button,
@@ -16,34 +19,20 @@ import {
 
 import Navbar from "../components/Navbar";
 
-const projects = [
-  {
-    id: 1,
-    name: "Website Redesign",
-    department: "Marketing",
-    status: "IN_PROGRESS",
-    deadline: "2026-07-15",
-    budgetUsed: "65%",
-  },
-  {
-    id: 2,
-    name: "Mobile App Launch",
-    department: "Engineering",
-    status: "AT_RISK",
-    deadline: "2026-06-30",
-    budgetUsed: "82%",
-  },
-  {
-    id: 3,
-    name: "Cloud Migration",
-    department: "IT",
-    status: "PLANNED",
-    deadline: "2026-09-01",
-    budgetUsed: "20%",
-  },
-];
-
 function Projects() {
+  const [projects, setProjects] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:8000/projects")
+      .then((response) => {
+        setProjects(response.data);
+      })
+      .catch((error) => {
+        console.error("Error loading projects:", error);
+      });
+  }, []);
+
   return (
     <Box>
       <Navbar />
@@ -74,16 +63,32 @@ function Projects() {
                 <TableBody>
                   {projects.map((project) => (
                     <TableRow key={project.id}>
-                      <TableCell>{project.name}</TableCell>
+                      <TableCell>
+                        <a
+                          href={`/projects/${project.id}`}
+                          style={{
+                            textDecoration: "none",
+                            color: "#1976d2",
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {project.name}
+                        </a>
+                      </TableCell>
+
                       <TableCell>{project.department}</TableCell>
+
                       <TableCell>
                         <Chip label={project.status} />
                       </TableCell>
+
                       <TableCell>{project.deadline}</TableCell>
+
                       <TableCell>{project.budgetUsed}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
+
               </Table>
             </TableContainer>
           </CardContent>

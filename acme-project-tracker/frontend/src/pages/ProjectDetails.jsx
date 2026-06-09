@@ -1,3 +1,7 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import axios from "axios";
+
 import {
   Box,
   Card,
@@ -13,6 +17,31 @@ import {
 import Navbar from "../components/Navbar";
 
 function ProjectDetails() {
+  const { id } = useParams();
+  const [project, setProject] = useState(null);
+
+  useEffect(() => {
+    axios
+      .get(`http://localhost:8000/projects/${id}`)
+      .then((response) => {
+        setProject(response.data);
+      })
+      .catch((error) => {
+        console.error("Error loading project:", error);
+      });
+  }, [id]);
+
+  if (!project) {
+    return (
+      <Box>
+        <Navbar />
+        <Box sx={{ padding: 4 }}>
+          <Typography>Loading project...</Typography>
+        </Box>
+      </Box>
+    );
+  }
+
   return (
     <Box>
       <Navbar />
@@ -26,23 +55,12 @@ function ProjectDetails() {
           <Grid item xs={12} md={6}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Website Redesign
-                </Typography>
+                <Typography variant="h6">{project.name}</Typography>
+                <Typography>Department: {project.department}</Typography>
+                <Typography>Deadline: {project.deadline}</Typography>
 
-                <Typography>
-                  Department: Marketing
-                </Typography>
-
-                <Typography>
-                  Project Manager: Sarah Lee
-                </Typography>
-
-                <Typography sx={{ mt: 2 }}>
-                  Status:
-                </Typography>
-
-                <Chip label="IN_PROGRESS" />
+                <Typography sx={{ mt: 2 }}>Status:</Typography>
+                <Chip label={project.status} />
               </CardContent>
             </Card>
           </Grid>
@@ -50,21 +68,8 @@ function ProjectDetails() {
           <Grid item xs={12} md={6}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Budget Summary
-                </Typography>
-
-                <Typography>
-                  Planned Budget: $100,000
-                </Typography>
-
-                <Typography>
-                  Actual Spend: $74,000
-                </Typography>
-
-                <Typography>
-                  Remaining Budget: $26,000
-                </Typography>
+                <Typography variant="h6">Budget Summary</Typography>
+                <Typography>Budget Used: {project.budgetUsed}</Typography>
               </CardContent>
             </Card>
           </Grid>
@@ -78,24 +83,13 @@ function ProjectDetails() {
 
             <List>
               <ListItem>
-                <ListItemText
-                  primary="Requirements Document"
-                  secondary="Completed"
-                />
+                <ListItemText primary="Requirements Document" secondary="Completed" />
               </ListItem>
-
               <ListItem>
-                <ListItemText
-                  primary="UI Prototype"
-                  secondary="In Progress"
-                />
+                <ListItemText primary="UI Prototype" secondary="In Progress" />
               </ListItem>
-
               <ListItem>
-                <ListItemText
-                  primary="Final Deployment"
-                  secondary="Not Started"
-                />
+                <ListItemText primary="Final Deployment" secondary="Not Started" />
               </ListItem>
             </List>
           </CardContent>
@@ -109,24 +103,13 @@ function ProjectDetails() {
 
             <List>
               <ListItem>
-                <ListItemText
-                  primary="Joshua Diaz"
-                  secondary="Frontend Developer"
-                />
+                <ListItemText primary="Joshua Diaz" secondary="Frontend Developer" />
               </ListItem>
-
               <ListItem>
-                <ListItemText
-                  primary="Michael Chen"
-                  secondary="Backend Developer"
-                />
+                <ListItemText primary="Michael Chen" secondary="Backend Developer" />
               </ListItem>
-
               <ListItem>
-                <ListItemText
-                  primary="Sarah Lee"
-                  secondary="Project Manager"
-                />
+                <ListItemText primary="Sarah Lee" secondary="Project Manager" />
               </ListItem>
             </List>
           </CardContent>
