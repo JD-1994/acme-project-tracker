@@ -9,6 +9,15 @@ import {
   Typography,
 } from "@mui/material";
 
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+
 import Navbar from "../components/Navbar";
 
 function Dashboard() {
@@ -19,6 +28,8 @@ function Dashboard() {
     completedDeliverables: 0,
   });
 
+  const [statusData, setStatusData] = useState([]);
+
   useEffect(() => {
     axios
       .get("http://localhost:8000/dashboard/stats")
@@ -27,6 +38,33 @@ function Dashboard() {
       })
       .catch((error) => {
         console.error("Error loading dashboard stats:", error);
+      });
+
+    axios
+      .get("http://localhost:8000/projects")
+      .then((response) => {
+        const counts = {
+          PLANNED: 0,
+          IN_PROGRESS: 0,
+          AT_RISK: 0,
+          COMPLETED: 0,
+        };
+
+        response.data.forEach((project) => {
+          if (counts[project.status] !== undefined) {
+            counts[project.status]++;
+          }
+        });
+
+        setStatusData([
+          { status: "PLANNED", count: counts.PLANNED },
+          { status: "IN_PROGRESS", count: counts.IN_PROGRESS },
+          { status: "AT_RISK", count: counts.AT_RISK },
+          { status: "COMPLETED", count: counts.COMPLETED },
+        ]);
+      })
+      .catch((error) => {
+        console.error("Error loading project chart data:", error);
       });
   }, []);
 
@@ -44,9 +82,7 @@ function Dashboard() {
             <Card>
               <CardContent>
                 <Typography variant="h6">Active Projects</Typography>
-                <Typography variant="h3">
-                  {stats.totalProjects}
-                </Typography>
+                <Typography variant="h3">{stats.totalProjects}</Typography>
               </CardContent>
             </Card>
           </Grid>
@@ -55,9 +91,7 @@ function Dashboard() {
             <Card>
               <CardContent>
                 <Typography variant="h6">At Risk</Typography>
-                <Typography variant="h3">
-                  {stats.atRiskProjects}
-                </Typography>
+                <Typography variant="h3">{stats.atRiskProjects}</Typography>
               </CardContent>
             </Card>
           </Grid>
@@ -66,9 +100,7 @@ function Dashboard() {
             <Card>
               <CardContent>
                 <Typography variant="h6">Deliverables</Typography>
-                <Typography variant="h3">
-                  {stats.totalDeliverables}
-                </Typography>
+                <Typography variant="h3">{stats.totalDeliverables}</Typography>
               </CardContent>
             </Card>
           </Grid>
@@ -77,13 +109,30 @@ function Dashboard() {
             <Card>
               <CardContent>
                 <Typography variant="h6">Completed</Typography>
-                <Typography variant="h3">
-                  {stats.completedDeliverables}
-                </Typography>
+                <Typography variant="h3">{stats.completedDeliverables}</Typography>
               </CardContent>
             </Card>
           </Grid>
         </Grid>
+
+        <Card sx={{ mt: 4 }}>
+          <CardContent>
+            <Typography variant="h6" gutterBottom>
+              Projects by Status
+            </Typography>
+
+            <Box sx={{ height: 300 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={statusData}>
+                  <XAxis dataKey="status" />
+                  <YAxis allowDecimals={false} />
+                  <Tooltip />
+                  <Bar dataKey="count" />
+                </BarChart>
+              </ResponsiveContainer>
+            </Box>
+          </CardContent>
+        </Card>
       </Box>
     </Box>
   );
