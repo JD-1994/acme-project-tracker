@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-
+from mangum import Mangum
 from database import get_connection
 
 app = FastAPI()
@@ -272,3 +272,4 @@ def get_budgets():
     conn.close()
 
     return [format_budget(row) for row in rows]
+    handler = Mangum(app)
