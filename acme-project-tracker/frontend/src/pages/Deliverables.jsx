@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 import {
   Box,
@@ -23,7 +23,7 @@ function Deliverables() {
   const [deliverables, setDeliverables] = useState([]);
 
   useEffect(() => {
-    axios
+    api
       .get("http://localhost:8000/deliverables")
       .then((response) => {
         setDeliverables(response.data);

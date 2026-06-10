@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 import {
   Box,
@@ -22,7 +22,7 @@ function Resources() {
   const [resources, setResources] = useState([]);
 
   useEffect(() => {
-    axios
+    api
       .get("http://localhost:8000/resources")
       .then((response) => {
         setResources(response.data);

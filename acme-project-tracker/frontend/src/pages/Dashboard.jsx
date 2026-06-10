@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 import {
   Box,
@@ -31,7 +31,7 @@ function Dashboard() {
   const [statusData, setStatusData] = useState([]);
 
   useEffect(() => {
-    axios
+    api
       .get("http://localhost:8000/dashboard/stats")
       .then((response) => {
         setStats(response.data);
@@ -40,7 +40,7 @@ function Dashboard() {
         console.error("Error loading dashboard stats:", error);
       });
 
-    axios
+    api
       .get("http://localhost:8000/projects")
       .then((response) => {
         const counts = {

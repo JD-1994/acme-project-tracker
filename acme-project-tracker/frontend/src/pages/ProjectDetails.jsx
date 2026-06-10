@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import axios from "axios";
+import api from "../services/api";
 
 import {
   Box,
@@ -24,7 +24,7 @@ function ProjectDetails() {
   const [project, setProject] = useState(null);
   
   function loadProject() {
-    axios
+    api
       .get(`http://localhost:8000/projects/${id}`)
       .then((response) => {
         setProject(response.data);
@@ -50,7 +50,7 @@ function ProjectDetails() {
   function handleSubmit(event) {
     event.preventDefault();
 
-    axios
+    api
       .put(`http://localhost:8000/projects/${id}`, project)
       .then(() => {
         loadProject();

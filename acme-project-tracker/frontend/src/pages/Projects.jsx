@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 import {
   Box,
@@ -43,8 +43,8 @@ function Projects() {
   });
 
   function loadProjects() {
-    axios
-      .get("http://localhost:8000/projects")
+    api
+      .get("/projects")
       .then((response) => {
         setProjects(response.data);
       })
@@ -69,8 +69,8 @@ function Projects() {
   function handleSubmit(event) {
     event.preventDefault();
 
-    axios
-      .post("http://localhost:8000/projects", newProject)
+    api
+      .post("/projects", newProject)
       .then(() => {
         setNewProject({
           name: "",
@@ -88,8 +88,8 @@ function Projects() {
   }
 
   function handleDelete(projectId) {
-    axios
-      .delete(`http://localhost:8000/projects/${projectId}`)
+    api
+      .delete(`/projects/${projectId}`)
       .then(() => {
         loadProjects();
       })

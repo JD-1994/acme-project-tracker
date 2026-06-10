@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../services/api";
 
 import {
   Box,
@@ -16,7 +16,7 @@ function Budget() {
   const [budgets, setBudgets] = useState([]);
 
   useEffect(() => {
-    axios
+    api
       .get("http://localhost:8000/budgets")
       .then((response) => {
         setBudgets(response.data);
