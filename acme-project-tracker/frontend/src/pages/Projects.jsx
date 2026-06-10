@@ -10,9 +10,9 @@ import {
   Table,
   TableBody,
   FormControl,
-InputLabel,
-Select,
-MenuItem,
+  InputLabel,
+  Select,
+  MenuItem,
   TableCell,
   TableContainer,
   TableHead,
@@ -20,12 +20,19 @@ MenuItem,
   Paper,
   Chip,
   Typography,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
 } from "@mui/material";
 
 import Navbar from "../components/Navbar";
 
 function Projects() {
   const [projects, setProjects] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [projectToDelete, setProjectToDelete] = useState(null);
 
   const [newProject, setNewProject] = useState({
     name: "",
@@ -91,6 +98,23 @@ function Projects() {
       });
   }
 
+  const filteredProjects = projects.filter((project) => {
+    const projectName = project.name || "";
+    const projectDepartment = project.department || "";
+    const projectStatus = project.status || "";
+    const search = searchTerm.toLowerCase();
+
+    const matchesSearch =
+      projectName.toLowerCase().includes(search) ||
+      projectDepartment.toLowerCase().includes(search) ||
+      projectStatus.toLowerCase().includes(search);
+
+    const matchesStatus =
+      statusFilter === "ALL" || projectStatus === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
   return (
     <Box>
       <Navbar />
@@ -111,8 +135,7 @@ function Projects() {
               onSubmit={handleSubmit}
               sx={{
                 display: "grid",
-                gridTemplateColumns:
-                  "repeat(auto-fit, minmax(200px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
                 gap: 2,
                 alignItems: "end",
               }}
@@ -134,25 +157,22 @@ function Projects() {
               />
 
               <FormControl required>
-  <InputLabel>Status</InputLabel>
-  <Select
-    name="status"
-    value={newProject.status}
-    label="Status"
-    onChange={handleChange}
-  >
-    <MenuItem value="PLANNED">PLANNED</MenuItem>
-    <MenuItem value="IN_PROGRESS">IN_PROGRESS</MenuItem>
-    <MenuItem value="AT_RISK">AT_RISK</MenuItem>
-    <MenuItem value="COMPLETED">COMPLETED</MenuItem>
-  </Select>
-</FormControl>
+                <InputLabel>Status</InputLabel>
+                <Select
+                  name="status"
+                  value={newProject.status}
+                  label="Status"
+                  onChange={handleChange}
+                >
+                  <MenuItem value="PLANNED">PLANNED</MenuItem>
+                  <MenuItem value="IN_PROGRESS">IN_PROGRESS</MenuItem>
+                  <MenuItem value="AT_RISK">AT_RISK</MenuItem>
+                  <MenuItem value="COMPLETED">COMPLETED</MenuItem>
+                </Select>
+              </FormControl>
 
               <Box>
-                <Typography sx={{ mb: 1 }}>
-                  Deadline
-                </Typography>
-
+                <Typography sx={{ mb: 1 }}>Deadline</Typography>
                 <TextField
                   fullWidth
                   name="deadline"
@@ -172,11 +192,7 @@ function Projects() {
                 required
               />
 
-              <Button
-                type="submit"
-                variant="contained"
-                sx={{ height: 56 }}
-              >
+              <Button type="submit" variant="contained" sx={{ height: 56 }}>
                 Add Project
               </Button>
             </Box>
@@ -185,6 +201,33 @@ function Projects() {
 
         <Card>
           <CardContent>
+            <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
+              <TextField
+                label="Search Projects"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+
+              <FormControl sx={{ minWidth: 200 }}>
+                <InputLabel>Status</InputLabel>
+                <Select
+                  value={statusFilter}
+                  label="Status"
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <MenuItem value="ALL">ALL</MenuItem>
+                  <MenuItem value="PLANNED">PLANNED</MenuItem>
+                  <MenuItem value="IN_PROGRESS">IN_PROGRESS</MenuItem>
+                  <MenuItem value="AT_RISK">AT_RISK</MenuItem>
+                  <MenuItem value="COMPLETED">COMPLETED</MenuItem>
+                </Select>
+              </FormControl>
+            </Box>
+
+            <Typography sx={{ mb: 2 }}>
+              Showing {filteredProjects.length} of {projects.length} projects
+            </Typography>
+
             <TableContainer component={Paper}>
               <Table>
                 <TableHead>
@@ -199,7 +242,7 @@ function Projects() {
                 </TableHead>
 
                 <TableBody>
-                  {projects.map((project) => (
+                  {filteredProjects.map((project) => (
                     <TableRow key={project.id}>
                       <TableCell>
                         <a
@@ -214,9 +257,7 @@ function Projects() {
                         </a>
                       </TableCell>
 
-                      <TableCell>
-                        {project.department}
-                      </TableCell>
+                      <TableCell>{project.department}</TableCell>
 
                       <TableCell>
                         <Chip
@@ -233,21 +274,14 @@ function Projects() {
                         />
                       </TableCell>
 
-                      <TableCell>
-                        {project.deadline}
-                      </TableCell>
-
-                      <TableCell>
-                        {project.budgetUsed}
-                      </TableCell>
+                      <TableCell>{project.deadline}</TableCell>
+                      <TableCell>{project.budgetUsed}</TableCell>
 
                       <TableCell>
                         <Button
                           variant="outlined"
                           color="error"
-                          onClick={() =>
-                            handleDelete(project.id)
-                          }
+                          onClick={() => setProjectToDelete(project)}
                         >
                           Delete
                         </Button>
@@ -255,12 +289,38 @@ function Projects() {
                     </TableRow>
                   ))}
                 </TableBody>
-
               </Table>
             </TableContainer>
           </CardContent>
         </Card>
       </Box>
+
+      <Dialog
+        open={Boolean(projectToDelete)}
+        onClose={() => setProjectToDelete(null)}
+      >
+        <DialogTitle>Delete Project</DialogTitle>
+
+        <DialogContent>
+          Are you sure you want to delete{" "}
+          <strong>{projectToDelete?.name}</strong>?
+        </DialogContent>
+
+        <DialogActions>
+          <Button onClick={() => setProjectToDelete(null)}>Cancel</Button>
+
+          <Button
+            color="error"
+            variant="contained"
+            onClick={() => {
+              handleDelete(projectToDelete.id);
+              setProjectToDelete(null);
+            }}
+          >
+            Delete
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

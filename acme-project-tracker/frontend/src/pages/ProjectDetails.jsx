@@ -11,6 +11,10 @@ import {
   TextField,
   Typography,
   Chip,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from "@mui/material";
 
 import Navbar from "../components/Navbar";
@@ -18,7 +22,7 @@ import Navbar from "../components/Navbar";
 function ProjectDetails() {
   const { id } = useParams();
   const [project, setProject] = useState(null);
-
+  
   function loadProject() {
     axios
       .get(`http://localhost:8000/projects/${id}`)
@@ -137,15 +141,21 @@ function ProjectDetails() {
                     required
                   />
 
-                  <TextField
-                    fullWidth
-                    label="Status"
-                    name="status"
-                    value={project.status}
-                    onChange={handleChange}
-                    margin="normal"
-                    required
-                  />
+                  <FormControl fullWidth margin="normal" required>
+  <InputLabel>Status</InputLabel>
+
+  <Select
+    name="status"
+    value={project.status}
+    label="Status"
+    onChange={handleChange}
+  >
+    <MenuItem value="PLANNED">PLANNED</MenuItem>
+    <MenuItem value="IN_PROGRESS">IN_PROGRESS</MenuItem>
+    <MenuItem value="AT_RISK">AT_RISK</MenuItem>
+    <MenuItem value="COMPLETED">COMPLETED</MenuItem>
+  </Select>
+</FormControl>
 
                   <Typography sx={{ mt: 2, mb: 1 }}>
                     Deadline
