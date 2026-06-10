@@ -89,7 +89,18 @@ function ProjectDetails() {
                 <Typography>Deadline: {project.deadline}</Typography>
 
                 <Typography sx={{ mt: 2 }}>Status:</Typography>
-                <Chip label={project.status} />
+                <Chip
+                        label={project.status}
+                        color={
+                          project.status === "COMPLETED"
+                            ? "success"
+                            : project.status === "IN_PROGRESS"
+                            ? "primary"
+                            : project.status === "AT_RISK"
+                            ? "error"
+                            : "default"
+                        }
+                      />
 
                 <Typography sx={{ mt: 2 }}>
                   Budget Used: {project.budgetUsed}

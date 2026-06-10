@@ -31,6 +31,25 @@ def format_project(row):
         "budgetUsed": row[5]
     }
 
+def format_budget(row):
+    return {
+        "id": row[0],
+        "projectId": row[1],
+        "plannedBudget": float(row[2]),
+        "actualSpend": float(row[3]),
+        "remainingBudget": float(row[4])
+    }
+
+def format_resource(row):
+    return {
+        "id": row[0],
+        "name": row[1],
+        "role": row[2],
+        "department": row[3],
+        "allocation": row[4],
+        "status": row[5]
+    }
+
 def format_deliverable(row):
     return {
         "id": row[0],
@@ -217,3 +236,39 @@ def dashboard_stats():
         "totalDeliverables": total_deliverables,
         "completedDeliverables": completed_deliverables
     }
+
+@app.get("/resources")
+def get_resources():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, name, role, department, allocation, status
+        FROM resources
+        ORDER BY id
+    """)
+
+    rows = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return [format_resource(row) for row in rows]
+
+@app.get("/budgets")
+def get_budgets():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT id, project_id, planned_budget, actual_spend, remaining_budget
+        FROM budgets
+        ORDER BY id
+    """)
+
+    rows = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+
+    return [format_budget(row) for row in rows]

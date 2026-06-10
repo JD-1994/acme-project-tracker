@@ -64,7 +64,18 @@ function Deliverables() {
                       <TableCell>{item.projectId}</TableCell>
                       <TableCell>{item.owner}</TableCell>
                       <TableCell>
-                        <Chip label={item.status} />
+                        <Chip
+                          label={item.status}
+                          color={
+                            item.status === "COMPLETED"
+                              ? "success"
+                              : item.status === "IN_PROGRESS"
+                              ? "primary"
+                              : item.status === "BLOCKED"
+                              ? "error"
+                              : "default"
+                          }
+                        />
                       </TableCell>
                       <TableCell>{item.dueDate}</TableCell>
                       <TableCell>

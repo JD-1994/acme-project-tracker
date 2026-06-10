@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+
 import {
   Box,
   Card,
@@ -10,6 +13,39 @@ import {
 import Navbar from "../components/Navbar";
 
 function Budget() {
+  const [budgets, setBudgets] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:8000/budgets")
+      .then((response) => {
+        setBudgets(response.data);
+      })
+      .catch((error) => {
+        console.error("Error loading budgets:", error);
+      });
+  }, []);
+
+  const totalPlanned = budgets.reduce(
+    (sum, budget) => sum + budget.plannedBudget,
+    0
+  );
+
+  const totalActual = budgets.reduce(
+    (sum, budget) => sum + budget.actualSpend,
+    0
+  );
+
+  const totalRemaining = budgets.reduce(
+    (sum, budget) => sum + budget.remainingBudget,
+    0
+  );
+
+  const utilization =
+    totalPlanned > 0
+      ? Math.round((totalActual / totalPlanned) * 100)
+      : 0;
+
   return (
     <Box>
       <Navbar />
@@ -23,12 +59,9 @@ function Budget() {
           <Grid item xs={12} md={4}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Planned Budget
-                </Typography>
-
+                <Typography variant="h6">Planned Budget</Typography>
                 <Typography variant="h4">
-                  $100,000
+                  ${totalPlanned.toLocaleString()}
                 </Typography>
               </CardContent>
             </Card>
@@ -37,12 +70,9 @@ function Budget() {
           <Grid item xs={12} md={4}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Actual Spend
-                </Typography>
-
+                <Typography variant="h6">Actual Spend</Typography>
                 <Typography variant="h4">
-                  $74,000
+                  ${totalActual.toLocaleString()}
                 </Typography>
               </CardContent>
             </Card>
@@ -51,12 +81,9 @@ function Budget() {
           <Grid item xs={12} md={4}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Remaining Budget
-                </Typography>
-
+                <Typography variant="h6">Remaining Budget</Typography>
                 <Typography variant="h4">
-                  $26,000
+                  ${totalRemaining.toLocaleString()}
                 </Typography>
               </CardContent>
             </Card>
@@ -70,12 +97,12 @@ function Budget() {
             </Typography>
 
             <Typography variant="body1" gutterBottom>
-              74%
+              {utilization}%
             </Typography>
 
             <LinearProgress
               variant="determinate"
-              value={74}
+              value={utilization}
             />
           </CardContent>
         </Card>

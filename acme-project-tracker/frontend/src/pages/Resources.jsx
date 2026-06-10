@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+
 import {
   Box,
   Card,
@@ -15,34 +18,20 @@ import {
 
 import Navbar from "../components/Navbar";
 
-const resources = [
-  {
-    id: 1,
-    name: "Joshua Diaz",
-    role: "Frontend Developer",
-    department: "Engineering",
-    allocation: 90,
-    status: "NORMAL",
-  },
-  {
-    id: 2,
-    name: "Sarah Lee",
-    role: "Project Manager",
-    department: "Marketing",
-    allocation: 110,
-    status: "OVERALLOCATED",
-  },
-  {
-    id: 3,
-    name: "Michael Chen",
-    role: "Backend Developer",
-    department: "IT",
-    allocation: 75,
-    status: "NORMAL",
-  },
-];
-
 function Resources() {
+  const [resources, setResources] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:8000/resources")
+      .then((response) => {
+        setResources(response.data);
+      })
+      .catch((error) => {
+        console.error("Error loading resources:", error);
+      });
+  }, []);
+
   return (
     <Box>
       <Navbar />
@@ -74,11 +63,19 @@ function Resources() {
                       <TableCell>{resource.department}</TableCell>
                       <TableCell>{resource.allocation}%</TableCell>
                       <TableCell>
-                        <Chip label={resource.status} />
+                        <Chip
+                                  label={resource.status}
+                                  color={
+                                    resource.status === "OVERALLOCATED"
+                                      ? "error"
+                                      : "success"
+                                  }
+                                />
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
+
               </Table>
             </TableContainer>
           </CardContent>
