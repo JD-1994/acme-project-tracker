@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import axios from "axios";
+
 import {
   Box,
   Grid,
@@ -9,6 +12,24 @@ import {
 import Navbar from "../components/Navbar";
 
 function Dashboard() {
+  const [stats, setStats] = useState({
+    totalProjects: 0,
+    atRiskProjects: 0,
+    totalDeliverables: 0,
+    completedDeliverables: 0,
+  });
+
+  useEffect(() => {
+    axios
+      .get("http://localhost:8000/dashboard/stats")
+      .then((response) => {
+        setStats(response.data);
+      })
+      .catch((error) => {
+        console.error("Error loading dashboard stats:", error);
+      });
+  }, []);
+
   return (
     <Box>
       <Navbar />
@@ -22,11 +43,9 @@ function Dashboard() {
           <Grid item xs={12} md={3}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Active Projects
-                </Typography>
+                <Typography variant="h6">Active Projects</Typography>
                 <Typography variant="h3">
-                  12
+                  {stats.totalProjects}
                 </Typography>
               </CardContent>
             </Card>
@@ -35,11 +54,9 @@ function Dashboard() {
           <Grid item xs={12} md={3}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  At Risk
-                </Typography>
+                <Typography variant="h6">At Risk</Typography>
                 <Typography variant="h3">
-                  3
+                  {stats.atRiskProjects}
                 </Typography>
               </CardContent>
             </Card>
@@ -48,11 +65,9 @@ function Dashboard() {
           <Grid item xs={12} md={3}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Deliverables
-                </Typography>
+                <Typography variant="h6">Deliverables</Typography>
                 <Typography variant="h3">
-                  28
+                  {stats.totalDeliverables}
                 </Typography>
               </CardContent>
             </Card>
@@ -61,11 +76,9 @@ function Dashboard() {
           <Grid item xs={12} md={3}>
             <Card>
               <CardContent>
-                <Typography variant="h6">
-                  Budget Used
-                </Typography>
+                <Typography variant="h6">Completed</Typography>
                 <Typography variant="h3">
-                  74%
+                  {stats.completedDeliverables}
                 </Typography>
               </CardContent>
             </Card>

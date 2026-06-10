@@ -186,3 +186,34 @@ def get_deliverables():
     conn.close()
 
     return [format_deliverable(row) for row in rows]
+
+@app.get("/dashboard/stats")
+def dashboard_stats():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT COUNT(*) FROM projects")
+    total_projects = cursor.fetchone()[0]
+
+    cursor.execute(
+        "SELECT COUNT(*) FROM projects WHERE status = 'AT_RISK'"
+    )
+    at_risk_projects = cursor.fetchone()[0]
+
+    cursor.execute("SELECT COUNT(*) FROM deliverables")
+    total_deliverables = cursor.fetchone()[0]
+
+    cursor.execute(
+        "SELECT COUNT(*) FROM deliverables WHERE status = 'COMPLETED'"
+    )
+    completed_deliverables = cursor.fetchone()[0]
+
+    cursor.close()
+    conn.close()
+
+    return {
+        "totalProjects": total_projects,
+        "atRiskProjects": at_risk_projects,
+        "totalDeliverables": total_deliverables,
+        "completedDeliverables": completed_deliverables
+    }
