@@ -98,6 +98,13 @@ function Projects() {
       });
   }
 
+  function getStatusColor(status) {
+    if (status === "COMPLETED") return "success";
+    if (status === "IN_PROGRESS") return "primary";
+    if (status === "AT_RISK") return "error";
+    return "default";
+  }
+
   const filteredProjects = projects.filter((project) => {
     const projectName = project.name || "";
     const projectDepartment = project.department || "";
@@ -116,27 +123,59 @@ function Projects() {
   });
 
   return (
-    <Box>
+    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: "#f4f6fb" }}>
       <Navbar />
 
-      <Box sx={{ padding: 4 }}>
-        <Typography variant="h4" gutterBottom>
-          Projects
-        </Typography>
+      <Box
+        component="main"
+        sx={{
+          flexGrow: 1,
+          px: { xs: 3, md: 6 },
+          py: 4,
+        }}
+      >
+        <Box sx={{ mb: 4 }}>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 800,
+              color: "#0f172a",
+              mb: 1,
+            }}
+          >
+            Projects
+          </Typography>
 
-        <Card sx={{ mb: 4 }}>
-          <CardContent>
-            <Typography variant="h6" gutterBottom>
-              Add New Project
-            </Typography>
+          <Typography variant="body1" sx={{ color: "#64748b" }}>
+            Create, monitor, search, and manage project delivery across teams.
+          </Typography>
+        </Box>
+
+        <Card
+          sx={{
+            mb: 4,
+            borderRadius: 4,
+            boxShadow: "0 12px 30px rgba(15, 23, 42, 0.08)",
+          }}
+        >
+          <CardContent sx={{ p: 4 }}>
+            <Box sx={{ mb: 3 }}>
+              <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                Add New Project
+              </Typography>
+
+              <Typography variant="body2" sx={{ color: "#64748b", mt: 0.5 }}>
+                Enter project information and submit it to the project tracker.
+              </Typography>
+            </Box>
 
             <Box
               component="form"
               onSubmit={handleSubmit}
               sx={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                gap: 2,
+                gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                gap: 2.5,
                 alignItems: "end",
               }}
             >
@@ -172,7 +211,10 @@ function Projects() {
               </FormControl>
 
               <Box>
-                <Typography sx={{ mb: 1 }}>Deadline</Typography>
+                <Typography sx={{ mb: 1, color: "#475569", fontWeight: 600 }}>
+                  Deadline
+                </Typography>
+
                 <TextField
                   fullWidth
                   name="deadline"
@@ -192,95 +234,169 @@ function Projects() {
                 required
               />
 
-              <Button type="submit" variant="contained" sx={{ height: 56 }}>
+              <Button
+                type="submit"
+                variant="contained"
+                sx={{
+                  height: 56,
+                  borderRadius: 2,
+                  fontWeight: 700,
+                  backgroundColor: "#2563eb",
+                  boxShadow: "0 10px 20px rgba(37, 99, 235, 0.25)",
+                }}
+              >
                 Add Project
               </Button>
             </Box>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent>
-            <Box sx={{ display: "flex", gap: 2, mb: 3 }}>
-              <TextField
-                label="Search Projects"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
+        <Card
+          sx={{
+            borderRadius: 4,
+            boxShadow: "0 12px 30px rgba(15, 23, 42, 0.08)",
+          }}
+        >
+          <CardContent sx={{ p: 4 }}>
+            <Box
+              sx={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: { xs: "flex-start", md: "center" },
+                flexDirection: { xs: "column", md: "row" },
+                gap: 2,
+                mb: 3,
+              }}
+            >
+              <Box>
+                <Typography variant="h5" sx={{ fontWeight: 700 }}>
+                  Project Portfolio
+                </Typography>
 
-              <FormControl sx={{ minWidth: 200 }}>
-                <InputLabel>Status</InputLabel>
-                <Select
-                  value={statusFilter}
-                  label="Status"
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <MenuItem value="ALL">ALL</MenuItem>
-                  <MenuItem value="PLANNED">PLANNED</MenuItem>
-                  <MenuItem value="IN_PROGRESS">IN_PROGRESS</MenuItem>
-                  <MenuItem value="AT_RISK">AT_RISK</MenuItem>
-                  <MenuItem value="COMPLETED">COMPLETED</MenuItem>
-                </Select>
-              </FormControl>
+                <Typography variant="body2" sx={{ color: "#64748b", mt: 0.5 }}>
+                  Showing {filteredProjects.length} of {projects.length} projects
+                </Typography>
+              </Box>
+
+              <Box
+                sx={{
+                  display: "flex",
+                  gap: 2,
+                  flexDirection: { xs: "column", sm: "row" },
+                  width: { xs: "100%", md: "auto" },
+                }}
+              >
+                <TextField
+                  label="Search Projects"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  sx={{ minWidth: { xs: "100%", sm: 280 } }}
+                />
+
+                <FormControl sx={{ minWidth: 200 }}>
+                  <InputLabel>Status</InputLabel>
+                  <Select
+                    value={statusFilter}
+                    label="Status"
+                    onChange={(e) => setStatusFilter(e.target.value)}
+                  >
+                    <MenuItem value="ALL">ALL</MenuItem>
+                    <MenuItem value="PLANNED">PLANNED</MenuItem>
+                    <MenuItem value="IN_PROGRESS">IN_PROGRESS</MenuItem>
+                    <MenuItem value="AT_RISK">AT_RISK</MenuItem>
+                    <MenuItem value="COMPLETED">COMPLETED</MenuItem>
+                  </Select>
+                </FormControl>
+              </Box>
             </Box>
 
-            <Typography sx={{ mb: 2 }}>
-              Showing {filteredProjects.length} of {projects.length} projects
-            </Typography>
-
-            <TableContainer component={Paper}>
+            <TableContainer
+              component={Paper}
+              sx={{
+                borderRadius: 3,
+                boxShadow: "none",
+                border: "1px solid #e2e8f0",
+                overflow: "hidden",
+              }}
+            >
               <Table>
-                <TableHead>
+                <TableHead sx={{ backgroundColor: "#f8fafc" }}>
                   <TableRow>
-                    <TableCell>Project Name</TableCell>
-                    <TableCell>Department</TableCell>
-                    <TableCell>Status</TableCell>
-                    <TableCell>Deadline</TableCell>
-                    <TableCell>Budget Used</TableCell>
-                    <TableCell>Actions</TableCell>
+                    <TableCell sx={{ fontWeight: 800, color: "#334155" }}>
+                      Project Name
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 800, color: "#334155" }}>
+                      Department
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 800, color: "#334155" }}>
+                      Status
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 800, color: "#334155" }}>
+                      Deadline
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 800, color: "#334155" }}>
+                      Budget Used
+                    </TableCell>
+                    <TableCell sx={{ fontWeight: 800, color: "#334155" }}>
+                      Actions
+                    </TableCell>
                   </TableRow>
                 </TableHead>
 
                 <TableBody>
                   {filteredProjects.map((project) => (
-                    <TableRow key={project.id}>
+                    <TableRow
+                      key={project.id}
+                      hover
+                      sx={{
+                        "&:last-child td, &:last-child th": { border: 0 },
+                      }}
+                    >
                       <TableCell>
                         <a
                           href={`/projects/${project.id}`}
                           style={{
                             textDecoration: "none",
-                            color: "#1976d2",
-                            fontWeight: "bold",
+                            color: "#2563eb",
+                            fontWeight: 800,
                           }}
                         >
                           {project.name}
                         </a>
                       </TableCell>
 
-                      <TableCell>{project.department}</TableCell>
+                      <TableCell sx={{ color: "#475569" }}>
+                        {project.department}
+                      </TableCell>
 
                       <TableCell>
                         <Chip
                           label={project.status}
-                          color={
-                            project.status === "COMPLETED"
-                              ? "success"
-                              : project.status === "IN_PROGRESS"
-                              ? "primary"
-                              : project.status === "AT_RISK"
-                              ? "error"
-                              : "default"
-                          }
+                          color={getStatusColor(project.status)}
+                          sx={{
+                            fontWeight: 700,
+                            borderRadius: 2,
+                          }}
                         />
                       </TableCell>
 
-                      <TableCell>{project.deadline}</TableCell>
-                      <TableCell>{project.budgetUsed}</TableCell>
+                      <TableCell sx={{ color: "#475569" }}>
+                        {project.deadline}
+                      </TableCell>
+
+                      <TableCell sx={{ color: "#475569", fontWeight: 700 }}>
+                        {project.budgetUsed}
+                      </TableCell>
 
                       <TableCell>
                         <Button
                           variant="outlined"
                           color="error"
+                          size="small"
+                          sx={{
+                            borderRadius: 2,
+                            fontWeight: 700,
+                          }}
                           onClick={() => setProjectToDelete(project)}
                         >
                           Delete
@@ -298,8 +414,14 @@ function Projects() {
       <Dialog
         open={Boolean(projectToDelete)}
         onClose={() => setProjectToDelete(null)}
+        PaperProps={{
+          sx: {
+            borderRadius: 4,
+            p: 1,
+          },
+        }}
       >
-        <DialogTitle>Delete Project</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 800 }}>Delete Project</DialogTitle>
 
         <DialogContent>
           Are you sure you want to delete{" "}
